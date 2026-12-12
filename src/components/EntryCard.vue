@@ -22,10 +22,7 @@ const props = defineProps({
 
 const side = computed(() => {
   if (props.phase === 'nominations') {
-    return {
-      strong: String(props.entry.nominations),
-      small: props.entry.nominations === 1 ? 'nominación' : 'nominaciones',
-    }
+    return { strong: props.mine ? 'Tu nominación' : 'Nominar', small: '' }
   }
   if (props.phase === 'voting') {
     return { strong: props.mine ? 'Tu voto' : 'Votar', small: '' }
