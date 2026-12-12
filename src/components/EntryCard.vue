@@ -13,7 +13,6 @@
 
 <script setup>
 import { computed } from 'vue'
-import { countLabel } from '../text'
 
 const props = defineProps({
   entry: { type: Object, required: true },
@@ -36,9 +35,9 @@ const side = computed(() => {
 })
 
 const meta = computed(() => {
-  if (props.phase === 'nominations' || props.phase === 'voting') return ''
+  if (props.phase !== 'results') return ''
   if (props.entry.winner) return 'Gana la noche'
   if (props.mine) return 'Tu voto'
-  return countLabel(props.entry.nominations, 'nominación', 'nominaciones')
+  return ''
 })
 </script>

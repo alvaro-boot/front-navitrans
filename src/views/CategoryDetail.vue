@@ -106,7 +106,7 @@ const note = computed(() => {
   if (data.value.phase === 'nominations') {
     return 'Una nominación por AKA. Súmate a alguien de la lista o agrega a otra persona.'
   }
-  if (data.value.phase === 'results') return 'Conteo final de la noche.'
+  if (data.value.phase === 'results') return 'Gana quien tenga más votos de la votación. Las nominaciones no se suman.'
   if (!data.value.entries.length) return 'Nadie fue nominado en esta categoría.'
   if (data.value.tied) return 'Empate en el corte: pasan más de cinco.'
   if (data.value.shortList) return 'Pasaron todas las personas nominadas.'
