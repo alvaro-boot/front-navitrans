@@ -4,6 +4,7 @@
     <div class="topbar-row">
       <RouterLink :to="me?.phase === 'results' ? '/categorias' : '/recorrido'" class="brand">NAVITRANS</RouterLink>
       <div class="topbar-meta">
+        <RouterLink class="btn-ghost" to="/resultados">Resultados</RouterLink>
         <span v-if="pill" class="phase-pill">{{ pill }}</span>
         <span v-if="me?.participant" class="whoami">{{ me.participant.aka }}</span>
         <button type="button" class="btn-ghost" @click="salir">Salir</button>

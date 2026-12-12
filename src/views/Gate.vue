@@ -50,6 +50,7 @@
       </form>
     </div>
     <footer class="gate-foot">
+      <RouterLink class="btn-quiet" to="/resultados">Resultados</RouterLink>
       <RouterLink to="/admin">Admin</RouterLink>
     </footer>
   </main>
@@ -76,7 +77,7 @@ async function submit() {
   try {
     await api('/api/session', { method: 'POST', body: { aka: aka.value } })
     await refresh()
-    router.push(me.value?.phase === 'results' ? '/categorias' : '/recorrido')
+    router.push(me.value?.phase === 'results' ? '/resultados' : '/recorrido')
   } catch (err) {
     error.value = errorMessage(err)
   } finally {

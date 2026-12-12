@@ -99,7 +99,7 @@ async function load() {
   try {
     const next = await api('/api/categories')
     if (next.phase === 'results') {
-      router.replace('/categorias')
+      router.replace('/resultados')
       return
     }
     data.value = next

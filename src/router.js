@@ -5,6 +5,7 @@ import Walk from './views/Walk.vue'
 import Categories from './views/Categories.vue'
 import CategoryDetail from './views/CategoryDetail.vue'
 import Admin from './views/Admin.vue'
+import Results from './views/Results.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -15,6 +16,7 @@ const router = createRouter({
     { path: '/categorias', component: Categories, meta: { requiresAka: true } },
     { path: '/categorias/:slug', component: CategoryDetail, meta: { requiresAka: true } },
     { path: '/admin', component: Admin },
+    { path: '/resultados', component: Results },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior() {
@@ -32,7 +34,7 @@ router.beforeEach(async (to) => {
     }
   }
   if (to.path === '/' && session.me.value?.participant) {
-    return session.me.value.phase === 'results' ? '/categorias' : '/recorrido'
+    return session.me.value.phase === 'results' ? '/resultados' : '/recorrido'
   }
   if (to.meta.requiresAka && !session.me.value?.participant) return '/'
   return true

@@ -88,7 +88,7 @@
         >
           {{ pending ? 'Publicando…' : 'Publicar resultados' }}
         </button>
-        <p v-else class="fine">Los resultados ya están publicados.</p>
+        <RouterLink v-else class="btn-primary" to="/resultados">Pasar los ganadores</RouterLink>
         <button type="button" class="btn-danger" :disabled="pending" @click="resetNight">
           Empezar de cero
         </button>

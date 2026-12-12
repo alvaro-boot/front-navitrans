@@ -7,7 +7,10 @@
         <p class="eyebrow">{{ PHASE_LABEL[data?.phase] || 'Programa' }}</p>
         <h1>El programa</h1>
         <p class="lede-small">{{ intro }}</p>
-        <RouterLink v-if="data && data.phase !== 'results'" class="back walk-link" to="/recorrido">
+        <RouterLink v-if="data?.phase === 'results'" class="btn-primary walk-link" to="/resultados">
+          Pasar los ganadores
+        </RouterLink>
+        <RouterLink v-else-if="data" class="back walk-link" to="/recorrido">
           Ir al recorrido
         </RouterLink>
         <template v-if="data && data.phase !== 'results' && data.progress.total">
