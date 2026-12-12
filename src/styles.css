@@ -874,6 +874,26 @@ article.entry { cursor: default; }
   font-size: 0.82rem;
 }
 
+.nominee-actions,
+.nominee-edit {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.nominee-edit input { flex: 1 1 12rem; width: auto; }
+
+.nominee-edit .fine { flex-basis: 100%; }
+
+.nominee-actions .btn-quiet,
+.nominee-actions .btn-danger,
+.nominee-edit .btn-quiet {
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+}
+
 .ledger {
   list-style: none;
   margin: 0;

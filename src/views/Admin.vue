@@ -97,6 +97,7 @@
       </section>
       <div class="section-head">
         <h2>Categorías</h2>
+        <p class="fine">Corrige un nombre o quita a quien no debía estar nominado. Sus nominaciones y votos se van con esa persona.</p>
       </div>
       <details v-for="category in overview.categories" :key="category.slug" class="cat">
         <summary>
@@ -127,6 +128,27 @@
             <p class="by">
               Votaron: {{ nominee.votedBy.length ? nominee.votedBy.join(', ') : 'nadie' }}
             </p>
+            <form v-if="editingId === nominee.id" class="nominee-edit" @submit.prevent="saveName(nominee)">
+              <input
+                v-model="draft"
+                :aria-label="`Nuevo nombre de ${nominee.name}`"
+                maxlength="40"
+                required
+              />
+              <button class="btn-quiet" type="submit" :disabled="nomineePending">
+                {{ nomineePending ? 'Guardando…' : 'Guardar' }}
+              </button>
+              <button class="btn-ghost" type="button" :disabled="nomineePending" @click="cancelEdit">Cancelar</button>
+              <p class="fine">Si ese nombre ya está en la categoría, se juntan las nominaciones y los votos.</p>
+            </form>
+            <div v-else class="nominee-actions">
+              <button type="button" class="btn-quiet" :disabled="nomineePending" @click="startEdit(nominee)">
+                Corregir
+              </button>
+              <button type="button" class="btn-danger" :disabled="nomineePending" @click="removeNominee(nominee)">
+                Quitar
+              </button>
+            </div>
           </li>
         </ol>
         <p v-else class="fine empty-cat">Sin nominaciones.</p>
@@ -172,6 +194,9 @@ const error = ref('')
 const pending = ref(false)
 const username = ref('')
 const password = ref('')
+const editingId = ref('')
+const draft = ref('')
+const nomineePending = ref(false)
 
 const phaseCopy = computed(() => {
   if (overview.value?.phase === 'voting') {
@@ -232,7 +257,7 @@ async function load({ soft = false } = {}) {
 onMounted(() => load())
 
 usePoll(async () => {
-  if (mode.value !== 'desk') return
+  if (mode.value !== 'desk' || editingId.value || pending.value || nomineePending.value) return
   await load({ soft: true })
 }, 5000)
 
@@ -324,6 +349,55 @@ async function changePhase(phase, fallback) {
     error.value = errorMessage(err) || fallback
   } finally {
     pending.value = false
+  }
+}
+
+function startEdit(nominee) {
+  editingId.value = nominee.id
+  draft.value = nominee.name
+  error.value = ''
+}
+
+function cancelEdit() {
+  editingId.value = ''
+  draft.value = ''
+}
+
+async function saveName(nominee) {
+  nomineePending.value = true
+  error.value = ''
+  try {
+    overview.value = await api(`/api/admin/nominees/${nominee.id}`, {
+      method: 'PATCH',
+      body: { name: draft.value },
+    })
+    syncPhase(overview.value.phase, overview.value.open)
+    cancelEdit()
+  } catch (err) {
+    error.value = errorMessage(err)
+  } finally {
+    nomineePending.value = false
+  }
+}
+
+async function removeNominee(nominee) {
+  const onBallot = nominee.advancing && overview.value?.phase !== 'nominations'
+  const ok = window.confirm(
+    onBallot
+      ? `Se quita a ${nominee.name} de la papeleta. También se borran sus nominaciones y sus votos.`
+      : `Se quita a ${nominee.name} de esta categoría. También se borran sus nominaciones y sus votos.`,
+  )
+  if (!ok) return
+  nomineePending.value = true
+  error.value = ''
+  try {
+    overview.value = await api(`/api/admin/nominees/${nominee.id}`, { method: 'DELETE' })
+    syncPhase(overview.value.phase, overview.value.open)
+    if (editingId.value === nominee.id) cancelEdit()
+  } catch (err) {
+    error.value = errorMessage(err)
+  } finally {
+    nomineePending.value = false
   }
 }
 
