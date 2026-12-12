@@ -27,7 +27,12 @@
           <li>Pasan a votación los más votados.</li>
         </ul>
       </section>
-      <form class="ticket" @submit.prevent="submit">
+      <section v-if="me.phase === 'results'" class="ticket">
+        <p class="ticket-kicker">La noche</p>
+        <p class="lede-small">Los premios pasan solos, uno cada cinco segundos.</p>
+        <RouterLink class="btn-primary" to="/resultados">Resultados</RouterLink>
+      </section>
+      <form v-else class="ticket" @submit.prevent="submit">
         <p class="ticket-kicker">Registro</p>
         <div class="field">
           <label for="aka">Tu AKA</label>
@@ -49,8 +54,8 @@
         <p class="fine">Si ya entraste con ese AKA, recuperas tus nominaciones y tus votos.</p>
       </form>
     </div>
-    <footer class="gate-foot">
-      <RouterLink class="btn-quiet" to="/resultados">Resultados</RouterLink>
+    <footer class="gate-foot gate-links">
+      <RouterLink v-if="me.phase !== 'results'" class="btn-quiet" to="/resultados">Resultados</RouterLink>
       <RouterLink to="/admin">Admin</RouterLink>
     </footer>
   </main>

@@ -33,8 +33,8 @@ router.beforeEach(async (to) => {
       session.me.value = null
     }
   }
-  if (to.path === '/' && session.me.value?.participant) {
-    return session.me.value.phase === 'results' ? '/resultados' : '/recorrido'
+  if (to.path === '/' && session.me.value?.participant && session.me.value.phase !== 'results') {
+    return '/recorrido'
   }
   if (to.meta.requiresAka && !session.me.value?.participant) return '/'
   return true
