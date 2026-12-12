@@ -92,7 +92,7 @@
         <button type="button" class="btn-danger" :disabled="pending" @click="resetNight">
           Empezar de cero
         </button>
-        <p class="fine">Borra nominaciones, votos y finalistas. Los AKA registrados se quedan.</p>
+        <p class="fine">Borra los AKA, las nominaciones, los votos y los finalistas. La noche vuelve a empezar.</p>
         <p v-if="emptyLabel" class="fine">Todavía sin nominaciones: {{ emptyLabel }}.</p>
       </section>
       <section v-if="overview.phase !== 'nominations'" class="tally">
@@ -351,7 +351,7 @@ async function publish() {
 
 async function resetNight() {
   const ok = window.confirm(
-    'Se borran todas las nominaciones, los votos y los finalistas. Los AKA registrados se quedan y la noche vuelve a nominaciones.',
+    'Se borran los AKA que entraron, sus nominaciones, sus votos y los finalistas. La noche vuelve a nominaciones.',
   )
   if (!ok) return
   pending.value = true
