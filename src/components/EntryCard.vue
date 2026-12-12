@@ -36,11 +36,9 @@ const side = computed(() => {
 })
 
 const meta = computed(() => {
-  if (props.phase === 'nominations') return ''
-  const passed = countLabel(props.entry.nominations, 'nominación', 'nominaciones')
-  if (props.phase === 'voting') return `Pasó con ${passed}`
+  if (props.phase === 'nominations' || props.phase === 'voting') return ''
   if (props.entry.winner) return 'Gana la noche'
   if (props.mine) return 'Tu voto'
-  return passed
+  return countLabel(props.entry.nominations, 'nominación', 'nominaciones')
 })
 </script>
