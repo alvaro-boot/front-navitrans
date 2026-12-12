@@ -95,6 +95,27 @@
         <p class="fine">Borra nominaciones, votos y finalistas. Los AKA registrados se quedan.</p>
         <p v-if="emptyLabel" class="fine">Todavía sin nominaciones: {{ emptyLabel }}.</p>
       </section>
+      <section v-if="overview.phase !== 'nominations'" class="tally">
+        <div class="section-head">
+          <h2>La votación</h2>
+          <p class="fine">{{ tallyCopy }}</p>
+        </div>
+        <article v-for="category in overview.categories" :key="`tally-${category.slug}`" class="tally-row">
+          <h3>{{ titleOf(category.name) }} <span class="year-tag">del año</span></h3>
+          <p class="tally-lead">{{ leadLine(category) }}</p>
+          <ol v-if="ballot(category).length">
+            <li
+              v-for="person in ballot(category)"
+              :key="person.id"
+              :class="{ 'is-ahead': isAhead(category, person) }"
+            >
+              <span>{{ person.name }}</span>
+              <strong>{{ countLabel(person.votes, 'voto', 'votos') }}</strong>
+            </li>
+          </ol>
+          <p v-else class="fine">Nadie está en la papeleta.</p>
+        </article>
+      </section>
       <div class="section-head">
         <h2>Categorías</h2>
         <p class="fine">Corrige un nombre o quita a quien no debía estar nominado. Sus nominaciones y votos se van con esa persona.</p>
@@ -223,6 +244,12 @@ const processLabel = computed(() => {
   if (overview.value?.open) return voting ? 'Desactivar votación' : 'Desactivar nominaciones'
   return voting ? 'Activar votación' : 'Activar nominaciones'
 })
+
+const tallyCopy = computed(() =>
+  overview.value?.phase === 'results'
+    ? 'Ya está publicado. El ganador es quien tiene más votos de la votación.'
+    : 'Solo lo ve la mesa. La escena no ve estos números hasta que publiques los resultados. Cuenta el voto de la votación, no las nominaciones.',
+)
 
 const emptyLabel = computed(() => {
   if (!overview.value || overview.value.phase !== 'nominations') return ''
@@ -405,16 +432,44 @@ function pad(order) {
   return String(order).padStart(2, '0')
 }
 
+function ballot(category) {
+  return category.nominees
+    .filter((nominee) => nominee.advancing || nominee.votes > 0)
+    .slice()
+    .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
+}
+
+function voteLeaders(category) {
+  const pool = ballot(category)
+  const max = Math.max(0, ...pool.map((nominee) => nominee.votes))
+  if (max === 0) return []
+  return pool.filter((nominee) => nominee.votes === max)
+}
+
+function isAhead(category, person) {
+  return voteLeaders(category).some((nominee) => nominee.id === person.id)
+}
+
+function leadLine(category) {
+  const leaders = voteLeaders(category)
+  if (!leaders.length) return 'Todavía sin votos'
+  const votes = countLabel(leaders[0].votes, 'voto', 'votos')
+  const names = leaders.map((nominee) => nominee.name).join(', ')
+  if (leaders.length > 1) return `Empate entre ${names} con ${votes}`
+  const verb = overview.value?.phase === 'results' ? 'Gana' : 'Va adelante'
+  return `${verb} ${names} con ${votes}`
+}
+
 function summary(category) {
   if (!category.nominees.length) return 'Sin nominaciones'
   const nominations = category.nominees.reduce((sum, nominee) => sum + nominee.nominations, 0)
   const votes = category.nominees.reduce((sum, nominee) => sum + nominee.votes, 0)
   const base = `${countLabel(category.nominees.length, 'persona nominada', 'personas nominadas')} · ${countLabel(nominations, 'nominación', 'nominaciones')} · ${countLabel(votes, 'voto', 'votos')}`
-  if (overview.value.phase !== 'results') return base
-  const max = Math.max(...category.nominees.map((nominee) => nominee.votes))
-  const winners = category.nominees.filter((nominee) => nominee.votes === max && max > 0)
-  if (!winners.length) return base
-  return `${base} · gana ${winners.map((nominee) => nominee.name).join(', ')}`
+  if (overview.value.phase === 'nominations') return base
+  const leaders = voteLeaders(category)
+  if (!leaders.length) return base
+  const verb = overview.value.phase === 'results' ? 'gana' : 'va adelante'
+  return `${base} · ${verb} ${leaders.map((nominee) => nominee.name).join(', ')}`
 }
 
 function personLine(person) {
@@ -422,8 +477,7 @@ function personLine(person) {
 }
 
 function isWinner(category, nominee) {
-  if (overview.value?.phase !== 'results') return false
-  const max = Math.max(...category.nominees.map((item) => item.votes))
-  return max > 0 && nominee.votes === max
+  if (overview.value?.phase === 'nominations') return false
+  return isAhead(category, nominee)
 }
 </script>

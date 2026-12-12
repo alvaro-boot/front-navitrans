@@ -804,6 +804,42 @@ article.entry { cursor: default; }
 
 .phase-panel .btn-primary { width: fit-content; }
 
+.tally { margin: 1.5rem 0 0.2rem; }
+
+.tally-row {
+  margin-bottom: 0.55rem;
+  padding: 0.85rem 1rem 0.65rem;
+  background: var(--raised);
+  border: 1px solid rgba(91, 206, 250, 0.28);
+}
+
+.tally-row h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.tally-lead { margin: 0.15rem 0 0.45rem; color: var(--gold); }
+
+.tally-row ol { list-style: none; margin: 0; padding: 0; }
+
+.tally-row li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.38rem 0;
+  border-top: 1px solid rgba(91, 206, 250, 0.18);
+}
+
+.tally-row li.is-ahead span { color: var(--gold); }
+
+.tally-row strong {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 .cat {
   margin-bottom: 0.65rem;
   background: var(--raised);
