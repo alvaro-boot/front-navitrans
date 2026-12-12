@@ -24,7 +24,7 @@
         <ul class="rules">
           <li>Entras con tu AKA.</li>
           <li>Nominas a una persona por categoría.</li>
-          <li>Pasan a votación las cinco más nominadas.</li>
+          <li>Pasan a votación los más votados.</li>
         </ul>
       </section>
       <form class="ticket" @submit.prevent="submit">
