@@ -42,7 +42,7 @@
         <div class="section-head">
           <h2>Menciones de la noche</h2>
         </div>
-        <p class="lede-small">Una nominación por mención. Pasan las cinco con más apoyo.</p>
+        <p class="lede-small">Una nominación por mención. La mesa elige quién pasa.</p>
         <div class="grid">
           <RouterLink
             v-for="category in mentions"

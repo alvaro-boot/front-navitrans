@@ -118,7 +118,7 @@
       </section>
       <div class="section-head">
         <h2>Categorías</h2>
-        <p class="fine">Corrige un nombre o quita a quien no debía estar nominado. Sus nominaciones y votos se van con esa persona.</p>
+        <p class="fine">Marca quién pasa a votación. Corregir cambia el nombre y Quitar saca a quien no debía estar nominado.</p>
       </div>
       <details v-for="category in overview.categories" :key="category.slug" class="cat">
         <summary>
@@ -139,9 +139,7 @@
             <span class="nums">
               <span>{{ countLabel(nominee.nominations, 'nominación', 'nominaciones') }}</span>
               <span>{{ countLabel(nominee.votes, 'voto', 'votos') }}</span>
-              <span v-if="nominee.advancing" class="pass">
-                {{ overview.phase === 'nominations' ? 'En el corte' : 'Finalista' }}
-              </span>
+              <span v-if="nominee.advancing" class="pass">Pasa</span>
             </span>
             <p class="by">
               Nominaron: {{ nominee.nominatedBy.length ? nominee.nominatedBy.join(', ') : 'nadie' }}
@@ -163,6 +161,15 @@
               <p class="fine">Si ese nombre ya está en la categoría, se juntan las nominaciones y los votos.</p>
             </form>
             <div v-else class="nominee-actions">
+              <button
+                v-if="overview.phase !== 'results'"
+                type="button"
+                class="btn-quiet"
+                :disabled="nomineePending"
+                @click="toggleAdvance(nominee)"
+              >
+                {{ nominee.advancing ? 'Quitar del pase' : 'Pasa a votación' }}
+              </button>
               <button type="button" class="btn-quiet" :disabled="nomineePending" @click="startEdit(nominee)">
                 Corregir
               </button>
@@ -178,7 +185,7 @@
         <h2>Por AKA</h2>
       </div>
       <p v-if="!overview.people.length" class="fine">Nadie se ha registrado.</p>
-      <details v-for="person in overview.people" :key="person.aka" class="cat">
+      <details v-for="person in overview.people" :key="person.id" class="cat">
         <summary>
           <span class="sum-text">
             <span class="sum-name">{{ person.aka }}</span>
@@ -194,6 +201,11 @@
           </li>
         </ul>
         <p v-else class="fine empty-cat">Todavía sin nominaciones ni votos.</p>
+        <div class="nominee-actions aka-drop">
+          <button type="button" class="btn-danger" :disabled="nomineePending" @click="removeAka(person)">
+            Eliminar AKA
+          </button>
+        </div>
       </details>
     </main>
   </div>
@@ -227,7 +239,7 @@ const phaseCopy = computed(() => {
   }
   if (overview.value?.phase === 'results') return 'La escena ya puede ver el conteo.'
   return overview.value?.open
-    ? 'Las nominaciones están activas. La escena pasa categoría por categoría. Un empate en el quinto puesto entra completo.'
+    ? 'Las nominaciones están activas. En cada categoría marcas quién pasa a votación.'
     : 'Las nominaciones están en pausa. Nadie puede nominar hasta que las actives.'
 })
 
@@ -336,8 +348,17 @@ async function toggleProcess() {
 }
 
 async function openVoting() {
+  const marked = overview.value.categories.reduce(
+    (sum, category) => sum + category.nominees.filter((nominee) => nominee.advancing).length,
+    0,
+  )
+  const empty = overview.value.categories
+    .filter((category) => !category.nominees.some((nominee) => nominee.advancing))
+    .map((category) => titleOf(category.name))
   const ok = window.confirm(
-    'Se cierran las nominaciones y se arma la papeleta con las cinco personas más nominadas. Si hay empate en el quinto puesto, pasan todas.',
+    marked
+      ? `Se cierran las nominaciones. Pasan las ${marked} personas que marcaste.${empty.length ? ` Sin nadie marcado: ${empty.join(', ')}.` : ''}`
+      : 'No marcaste a nadie. Si abres la votación, la papeleta queda vacía.',
   )
   if (!ok) return
   await changePhase('voting', 'No se pudo abrir la votación.')
@@ -400,6 +421,39 @@ async function saveName(nominee) {
     })
     syncPhase(overview.value.phase, overview.value.open)
     cancelEdit()
+  } catch (err) {
+    error.value = errorMessage(err)
+  } finally {
+    nomineePending.value = false
+  }
+}
+
+async function toggleAdvance(nominee) {
+  nomineePending.value = true
+  error.value = ''
+  try {
+    overview.value = await api(`/api/admin/nominees/${nominee.id}/advance`, {
+      method: 'POST',
+      body: { pass: !nominee.advancing },
+    })
+    syncPhase(overview.value.phase, overview.value.open)
+  } catch (err) {
+    error.value = errorMessage(err)
+  } finally {
+    nomineePending.value = false
+  }
+}
+
+async function removeAka(person) {
+  const ok = window.confirm(
+    `Se elimina a ${person.aka}. También se borran sus nominaciones y sus votos.`,
+  )
+  if (!ok) return
+  nomineePending.value = true
+  error.value = ''
+  try {
+    overview.value = await api(`/api/admin/participants/${person.id}`, { method: 'DELETE' })
+    syncPhase(overview.value.phase, overview.value.open)
   } catch (err) {
     error.value = errorMessage(err)
   } finally {

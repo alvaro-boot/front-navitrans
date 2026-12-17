@@ -107,10 +107,8 @@ const note = computed(() => {
     return 'Una nominación por AKA. Súmate a alguien de la lista o agrega a otra persona.'
   }
   if (data.value.phase === 'results') return 'Gana quien tenga más votos de la votación. Las nominaciones no se suman.'
-  if (!data.value.entries.length) return 'Nadie fue nominado en esta categoría.'
-  if (data.value.tied) return 'Empate en el corte: pasan más de cinco.'
-  if (data.value.shortList) return 'Pasaron todas las personas nominadas.'
-  return 'Pasan las cinco más nominadas. Elige una.'
+  if (!data.value.entries.length) return 'La mesa no pasó a nadie en esta categoría.'
+  return 'Elige a quién das tu voto.'
 })
 
 async function load() {

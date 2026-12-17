@@ -24,7 +24,7 @@
         <ul class="rules">
           <li>Entras con tu AKA.</li>
           <li>Nominas a una persona por categoría.</li>
-          <li>Pasan a votación los más votados.</li>
+          <li>La mesa elige quién pasa a votación.</li>
         </ul>
       </section>
       <section v-if="me.phase === 'results'" class="ticket">
